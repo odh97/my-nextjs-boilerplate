@@ -11,8 +11,9 @@ Next.js 16 기반 개인 프로젝트 스타터입니다.
 
 1. 이 저장소를 템플릿으로 새 저장소를 만든다.
 2. `package.json`의 `name`을 새 프로젝트 이름으로 바꾼다.
-3. `pnpm install` 후 `pnpm dev`로 실행한다.
-4. 아래 `프로젝트 시작 시 작업 필요` 항목을 프로젝트에 맞게 처리한다.
+3. 에이전트 지침을 추가한다. `AGENTS.md`와 `CLAUDE.md`는 Git에서 제외되어 템플릿에 들어 있지 않다. ai-agents 허브의 `jobs/my/06_templates/service-agents-template.md`로 `AGENTS.md`를 만들고, `CLAUDE.md`에는 `@AGENTS.md` 한 줄을 적는다.
+4. `pnpm install` 후 `pnpm dev`로 실행한다.
+5. 아래 `프로젝트 시작 시 작업 필요` 항목을 프로젝트에 맞게 처리한다.
 
 ## ✅ 프로젝트 시작 시 작업 필요
 
