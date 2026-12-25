@@ -8,6 +8,7 @@ import tseslint from 'typescript-eslint';
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...tseslint.configs.recommended,
+  prettierConfig, // curly 등 일부 규칙을 끄므로 아래의 직접 정한 규칙보다 먼저 둔다
   {
     plugins: {
       unicorn,
@@ -43,7 +44,18 @@ const eslintConfig = defineConfig([
             "JSXExpressionContainer > LogicalExpression[operator='&&'] > ChainExpression.left > MemberExpression[property.name='length']",
           message: '`length &&`는 0이 렌더링됩니다. `length > 0 &&`로 비교하세요.',
         },
+        {
+          selector: 'TSEnumDeclaration',
+          message: 'enum 대신 문자열 리터럴 union이나 `as const` 객체를 사용하세요.',
+        },
+        {
+          selector: "TSAsExpression > TSAsExpression.expression[typeAnnotation.type='TSUnknownKeyword']",
+          message: '`as unknown as Type`으로 타입 검사를 우회하지 마세요.',
+        },
       ],
+
+      // export default function useDebounce() {} ❌ / export function useDebounce() {} ✅
+      'import/no-default-export': 'error',
 
       // type Props = { ... } ❌ / interface Props { ... } ✅ (객체 타입은 interface로 통일)
       '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
@@ -58,7 +70,7 @@ const eslintConfig = defineConfig([
       'simple-import-sort/exports': 'error', // export 정렬 규칙을 오류로 설정
 
       'no-else-return': 'error', // else 블록 없이 return을 사용하도록 권장
-      'max-depth': ['error', 3], // 최대 블록 깊이를 2로 제한하여 코드의 복잡성을 줄임
+      'max-depth': ['error', 3], // 최대 블록 깊이를 3으로 제한하여 코드의 복잡성을 줄임
 
       'unicorn/no-for-loop': 'error', // for 루프 대신 랙(for-of, for-in, forEach 등)을 사용하도록 권장
 
@@ -101,8 +113,32 @@ const eslintConfig = defineConfig([
       'unicorn/filename-case': 'off', // Next.js에서는 파일명에 대문자도 많이 사용하기 때문에 끄는게 좋음
     },
   },
+  {
+    // Next.js 라우팅 파일과 설정 파일은 default export가 필수
+    files: ['src/app/**', '*.config.{ts,mjs}'],
+    rules: { 'import/no-default-export': 'off' },
+  },
+  {
+    // 화면 코드는 service/의 훅만 사용한다 (HTTP 클라이언트·useQuery 직접 호출 금지)
+    files: ['src/{app,views,components}/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: 'axios', importNames: ['default'], message: 'API 호출은 service/에 작성하세요.' },
+            { name: '@/common/lib/axios', message: 'API 호출은 service/에 작성하세요.' },
+            {
+              name: '@tanstack/react-query',
+              importNames: ['useQuery', 'useInfiniteQuery', 'useSuspenseQuery', 'useMutation', 'useQueryClient'],
+              message: 'service/<domain>Queries.ts의 훅으로 감싸서 사용하세요.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'commitlint.config.mjs']),
-  prettierConfig,
 ]);
 
 export default eslintConfig;
