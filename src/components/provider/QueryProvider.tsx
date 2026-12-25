@@ -46,9 +46,13 @@ const getQueryClient = () => {
   return browserQueryClient;
 };
 
-export const QueryProvider = ({ children }: { children: ChildrenType }) => {
+interface QueryProviderProps {
+  children: ChildrenType;
+}
+
+export function QueryProvider({ children }: QueryProviderProps) {
   // useState 로 만들지 않는다: 위에 Suspense 경계가 없으면 첫 렌더가 suspend 될 때 React 가 상태를 버려 client 가 다시 만들어진다
   const queryClient = getQueryClient();
 
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
-};
+}

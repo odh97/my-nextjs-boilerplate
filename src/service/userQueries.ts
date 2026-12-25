@@ -1,9 +1,12 @@
-// queryKey factory — invalidation의 단일 진실 공급원
-
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { fetchGetUserProfile, fetchPostLogin } from '@/service/userService';
 import type { LoginRequest } from '@/service/userService.type';
+
+// queryKey factory — invalidation의 단일 진실 공급원
+export const userKeys = {
+  profile: () => ['user-profile'] as const,
+};
 
 // useQuery key 정리
 // queryKey - 캐시를 관리하는 key로 배열로 정의
@@ -44,15 +47,15 @@ import type { LoginRequest } from '@/service/userService.type';
 // };
 
 // 사용: const { mutate } = usePostLogin(); mutate({ ...loginForm }); (값은 요청 시점에 전달)
-export const usePostLogin = () => {
+export function usePostLogin() {
   return useMutation({
     mutationFn: (data: LoginRequest) => fetchPostLogin(data),
   });
-};
+}
 
-export const useGetUserProfile = () => {
+export function useGetUserProfile() {
   return useQuery({
-    queryKey: ['user-profile'],
+    queryKey: userKeys.profile(),
     queryFn: () => fetchGetUserProfile(),
   });
-};
+}

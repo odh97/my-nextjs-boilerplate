@@ -8,7 +8,7 @@ import { useEffect } from 'react';
  * - Dev (B2C/B2B) GA/GTM (G-xxx, GTM-xxx): 개발 환경
  */
 
-const GoogleAnalytics = () => {
+export function GoogleAnalytics() {
   // GTM noscript를 body에 직접 추가
   const userID = '';
   useEffect(() => {
@@ -56,6 +56,4 @@ const GoogleAnalytics = () => {
       </script>
     </>
   );
-};
-
-export default GoogleAnalytics;
+}
